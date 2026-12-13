@@ -61,16 +61,18 @@ tmas-community-bot/
 │       ├── bot.py
 │       ├── config.py
 │       ├── constants.py
-│       └── commands/
-│           ├── __init__.py
-│           ├── about.py
-│           ├── help.py
-│           ├── ping.py
-│           ├── recommend.py
-│           ├── resources.py
-│           ├── rules.py
-│           ├── server_info.py
-│           └── website.py
+│       ├── commands/
+│       │   ├── __init__.py
+│       │   ├── about.py
+│       │   ├── help.py
+│       │   ├── ping.py
+│       │   ├── recommend.py
+│       │   ├── resources.py
+│       │   ├── rules.py
+│       │   ├── server_info.py
+│       │   └── website.py
+│       └── data/
+│           └── books.json
 ├── tests/
 │   ├── __init__.py
 │   ├── test_bot_extensions.py
