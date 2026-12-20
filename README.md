@@ -61,6 +61,7 @@ tmas-community-bot/
 │       ├── bot.py
 │       ├── config.py
 │       ├── constants.py
+│       ├── smoke.py
 │       └── commands/
 │           ├── __init__.py
 │           ├── about.py
@@ -76,9 +77,13 @@ tmas-community-bot/
 │   ├── test_bot_extensions.py
 │   ├── test_commands.py
 │   ├── test_config.py
-│   └── test_recommend.py
+│   ├── test_recommend.py
+│   └── test_smoke.py
+├── .dockerignore
 ├── .env.example
 ├── .gitignore
+├── Dockerfile
+├── Procfile
 ├── requirements.txt
 ├── README.md
 └── LICENSE
@@ -169,20 +174,60 @@ The following local verification checks have been completed:
 
 Live interaction testing in Discord and production deployment remain pending.
 
+## Deployment
+
+The repository includes everything needed to run the bot on a persistent 24/7 host.
+
+### Heroku / Railway / Render (Procfile platforms)
+
+The included `Procfile` starts the bot as a worker process:
+
+```text
+worker: PYTHONPATH=src python -m tmas_bot.bot
+```
+
+On the hosting platform:
+
+1. Create a new worker app connected to this repository.
+2. Set the production config vars `DISCORD_TOKEN` and `GUILD_ID` in the platform dashboard (never commit them).
+3. Scale the worker dyno/process to 1. The platform restarts the process automatically after crashes and host restarts.
+
+### Docker / VPS
+
+Build and run with Docker:
+
+```bash
+docker build -t tmas-community-bot .
+docker run -d --restart unless-stopped \
+  -e DISCORD_TOKEN=your_discord_bot_token \
+  -e GUILD_ID=your_discord_server_id \
+  tmas-community-bot
+```
+
+The `--restart unless-stopped` policy keeps the bot online across host reboots and process crashes. Inside the process, discord.py automatically resumes gateway sessions after disconnects (`reconnect=True` in `src/tmas_bot/bot.py`), and the bot logs each disconnect and resume event.
+
+### Live smoke test
+
+After deploying, run the live smoke test to verify the token, guild access, and slash-command registration:
+
+```bash
+PYTHONPATH=src python -m tmas_bot.smoke
+```
+
+The smoke test logs in with the configured production credentials, fetches the configured guild, and verifies that all eight slash commands (`/help`, `/resources`, `/recommend`, `/about`, `/website`, `/server_info`, `/rules`, `/ping`) are synced. It exits with a non-zero status if any check fails. Manual in-server verification of `/recommend` dropdown filtering and unknown-topic fallback replies should follow in the TMAS community server.
+
 ## Deployment Status
 
-**Deployment is currently pending.**
+**Deployment tooling is in place; production hosting is pending maintainer credentials.**
 
-The bot has been developed and verified locally, but it is not currently running on a production hosting provider. Hosting has been deferred until after the current academic term.
+The bot is packaged for persistent hosting (Procfile, Dockerfile, automatic reconnection, live smoke-test harness), but no production `DISCORD_TOKEN` or `GUILD_ID` is available to contributors, so the live smoke test in the TMAS community server and the final hosting activation remain maintainer tasks:
 
-Future deployment will require:
+- [ ] Deploy on a persistent host with production `DISCORD_TOKEN` and `GUILD_ID`
+- [ ] Run `python -m tmas_bot.smoke` against production credentials and smoke-test all 8 slash commands live
+- [ ] Verify `/recommend` dropdown filtering and unknown-topic fallback in Discord
+- [ ] Confirm reconnection stability (watch disconnect/resume log lines across restarts)
 
-- A persistent hosting environment suitable for a continuously running Discord bot
-- Secure configuration of production environment variables
-- Live testing of all slash commands in the target Discord server
-- Verification of reliable operation and automatic reconnection
-
-No production hosting provider or active 24/7 deployment is currently designated.
+Once hosting is live, this section should be updated with the provider name and the date the smoke test passed.
 
 ## TMAS Academy
 
