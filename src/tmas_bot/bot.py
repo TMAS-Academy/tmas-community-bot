@@ -48,6 +48,12 @@ class TMASBot(commands.Bot):
     async def on_ready(self) -> None:
         logger.info("Logged in as %s", self.user)
 
+    async def on_resumed(self) -> None:
+        logger.info("Gateway session resumed after a disconnect.")
+
+    async def on_disconnect(self) -> None:
+        logger.warning("Gateway connection lost; discord.py will reconnect automatically.")
+
     async def on_app_command_error(
         self,
         interaction: discord.Interaction,
@@ -76,7 +82,7 @@ def main() -> None:
     )
     settings = load_config()
     bot = TMASBot(guild_id=settings.guild_id)
-    bot.run(settings.discord_token)
+    bot.run(settings.discord_token, reconnect=True)
 
 
 if __name__ == "__main__":
